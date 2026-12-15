@@ -2,7 +2,6 @@ export class RaritySliders extends HTMLElement {
   constructor() {
     super();
     this.attachShadow({ mode: "open" });
-    this.resizeListener = this.handleResize.bind(this);
     this.shadowRoot.innerHTML = `
       <style>
         :host {
@@ -11,23 +10,6 @@ export class RaritySliders extends HTMLElement {
           background-color: #f5f5f5;
           padding: 16px;
           border-radius: 8px;
-        }
-        .toggle-btn {
-          display: none;
-          width: 100%;
-          padding: 8px;
-          margin-bottom: 8px;
-          font-size: 16px;
-          border: none;
-          background-color: #007acc;
-          color: #fff;
-          border-radius: 4px;
-          cursor: pointer;
-        }
-        @media screen and (max-width: 600px) {
-          .toggle-btn {
-            display: block;
-          }
         }
         .slider-container {
           display: grid;
@@ -102,42 +84,10 @@ export class RaritySliders extends HTMLElement {
           }
         }
       </style>
-      <button class="toggle-btn">展開機率設定</button>
       <div class="slider-container"></div>
     `;
     this.container = this.shadowRoot.querySelector(".slider-container");
-    this.toggleBtn = this.shadowRoot.querySelector(".toggle-btn");
     this.rarityList = [];
-    this._isCollapsed = true;
-    this.toggleBtn.addEventListener("click", () => {
-      this._isCollapsed = !this._isCollapsed;
-      this.updateVisibility();
-    });
-  }
-
-  connectedCallback() {
-    this._isCollapsed = window.innerWidth <= 600;
-    this.updateVisibility();
-    window.addEventListener("resize", this.resizeListener);
-  }
-
-  disconnectedCallback() {
-    window.removeEventListener("resize", this.resizeListener);
-  }
-
-  handleResize() {
-    this._isCollapsed = window.innerWidth <= 600;
-    this.updateVisibility();
-  }
-
-  updateVisibility() {
-    if (this._isCollapsed) {
-      this.container.style.display = "none";
-      this.toggleBtn.textContent = "展開機率設定";
-    } else {
-      this.container.style.display = "grid";
-      this.toggleBtn.textContent = "收起機率設定";
-    }
   }
 
   setRarities(rarities) {
