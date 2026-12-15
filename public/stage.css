@@ -34,11 +34,22 @@ button:disabled {opacity:.6;cursor:wait}
 .actions button {width:min(215px,44vw);padding:15px 0;border-radius:16px;border:2px solid #96edff;background:linear-gradient(#278bfa,#1348b9);box-shadow:0 5px #082470;font-size:clamp(17px,3vw,22px);font-weight:900}
 .actions button+button {background:linear-gradient(#ffed77,#ffb91f);border-color:#fff8b4;color:#402300;box-shadow:0 5px #b06412,0 0 28px #ffbc2933}
 .actions b {font-size:.72em;background:#0002;padding:3px 7px;border-radius:8px}
+header a {margin-left:auto;margin-right:12px}
+header a:hover {color:white;text-decoration:underline}
 #settings {font-size:14px;color:#c6ddff}
+#revealAll {padding:10px 26px;border:1px solid #91eaff88;border-radius:24px;background:#133979;color:#defaff;font-weight:700}
+#revealAll:hover {border-color:#fff;box-shadow:0 0 16px #62dcff55}
 #panel button {margin:12px;padding:8px;background:#204888;border-radius:8px}
 .collection {display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:20px}
 .collection .front {position:relative;width:min(16vw,84px);aspect-ratio:184/256;transform:none}
 .collection .front:after {display:none}
+.collection.complete {gap:12px;max-width:860px;margin:32px auto 0}
+.complete .front {width:calc((100% - 48px)/5)}
+.complete .front:only-child {width:min(62vw,270px)}
+.collection .front[data-effect] {outline:2px solid var(--light);box-shadow:0 0 12px var(--light)}
+.collection .front.reveal {animation:unpack .55s ease-out both}
+@keyframes unpack {from {transform:perspective(600px) rotateY(90deg) translateY(30px);opacity:0} to {transform:none;opacity:1}}
+@media(max-width:600px){.complete .front {width:calc((100% - 24px)/3)} header strong{font-size:14px} header a{margin-right:4px}}
 .cards:empty {display:none}
 .cards {position:relative;width:min(47vw,29vh,245px);aspect-ratio:184/256;perspective:950px;animation:deal .6s}
 .card {position:absolute;inset:0;width:100%;height:100%;padding:0;transform-style:preserve-3d;touch-action:none;user-select:none;cursor:grab;border-radius:5%}
@@ -55,11 +66,11 @@ button:disabled {opacity:.6;cursor:wait}
 .front img {width:100%;height:100%;object-fit:contain}
 .front b {position:absolute;bottom:3%;background:#091739e0;padding:3px 9px;border-radius:12px;color:#fff}
 .stage {--light:#62d6ff;--reach:min(42vw,34vh,300px)}
-.stage[data-effect=ice] {--light:#b6faff}
-.stage[data-effect=arc] {--light:#60aaff}
-.stage[data-effect=prism] {--light:#e99aff}
-.stage[data-effect=gold] {--light:#ffce44}
-.stage[data-effect=aurora] {--light:#86ffde}
+[data-effect=ice] {--light:#b6faff}
+[data-effect=arc] {--light:#60aaff}
+[data-effect=prism] {--light:#e99aff}
+[data-effect=gold] {--light:#ffce44}
+[data-effect=aurora] {--light:#86ffde}
 .stage[data-effect] .orbit {border-color:var(--light);box-shadow:0 0 28px var(--light),inset 0 0 24px var(--light)}
 .stage[data-effect] .card:first-child .front {outline:2px solid var(--light);box-shadow:0 0 22px var(--light),0 0 60px var(--light)}
 .stage[data-effect] .card:first-child b {color:var(--light);font-size:15px;letter-spacing:2px}

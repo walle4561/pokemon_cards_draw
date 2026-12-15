@@ -16,7 +16,7 @@ class DrawCardApp extends HTMLElement {
     root.innerHTML = `
       <link rel="stylesheet" href="stage.css">
       <main>
-        <header><strong>✦　抽卡練習所</strong><button id="settings" aria-expanded="false">⚙ 機率設定</button></header>
+        <header><strong>✦　抽卡練習所</strong><a href="https://blog.walle4561.com/" target="_blank" rel="noopener">Blog ↗</a><button id="settings" aria-expanded="false">⚙ 機率設定</button></header>
         <div id="panel" hidden>
           <button id="random" disabled>隨機機率</button>
           <button id="clear" disabled>清除機率</button>
@@ -36,6 +36,7 @@ class DrawCardApp extends HTMLElement {
             <button disabled data-count="1">單抽 <b>×1</b></button>
             <button disabled data-count="10">十連抽 <b>×10</b></button>
           </div>
+          <button id="revealAll" hidden>一鍵全開</button>
           <div class="collection" aria-label="已收下的卡片"></div>
         </section>
 
@@ -46,6 +47,15 @@ class DrawCardApp extends HTMLElement {
     this.deck = find('.deck');
     this.collection = find('.collection');
     this.actions = find('.actions');
+    this.revealAll = find('#revealAll');
+    this.revealAll.onclick = () => {
+      if (this.busy) return;
+      delete this.stage.dataset.effect;
+      this.burst.replaceChildren();
+      for (const card of this.cards.children) this.collect(card,true);
+      this.cards.replaceChildren();
+      this.finishDraw();
+    };
     this.status.setAttribute('aria-live','polite');
     this.sliders = find('rarity-sliders');
     this.weights = rarities.map((name,index) => ({name,id:index+1,prob:0}));
@@ -113,9 +123,12 @@ class DrawCardApp extends HTMLElement {
       used.add(url);
       results.push(this.makeCard(pool.name,url,results.length));
     }
+    this.stage.hidden = false;
     this.deck.hidden = true;
     this.actions.hidden = true;
+    this.collection.classList.remove('complete');
     this.collection.replaceChildren();
+    this.revealAll.hidden = count === 1;
     this.cards.replaceChildren(...results);
     this.total = count;
     this.prepareTop();
@@ -132,9 +145,31 @@ class DrawCardApp extends HTMLElement {
     this.status.textContent = `第 ${this.total-this.cards.childElementCount+1} / ${this.total} 張　↑ 上滑或點擊抽牌`;
   }
 
+  collect(card,animate = false) {
+    const face = card.querySelector('.front').cloneNode(true);
+    const name = face.querySelector('b').textContent;
+    face.setAttribute('aria-label',name);
+    if (effects[name]) face.dataset.effect = effects[name];
+    if (animate) {
+      face.classList.add('reveal');
+      face.style.animationDelay = `${this.collection.childElementCount*65}ms`;
+    }
+    this.collection.append(face);
+  }
+
+  finishDraw() {
+    this.revealAll.hidden = true;
+    this.collection.classList.add('complete');
+    this.stage.hidden = true;
+    this.actions.hidden = false;
+    this.status.textContent = `已收下 ${this.total} 張卡片`;
+    this.actions.firstElementChild.focus({preventScroll:true});
+  }
+
   async advance(card,name) {
     if (this.busy || card.disabled) return;
     this.busy = true;
+    this.revealAll.disabled = true;
     const opening = !card.classList.contains('open');
     const start = card.style.transform || 'none';
     card.style.transform = '';
@@ -183,20 +218,14 @@ class DrawCardApp extends HTMLElement {
       card.setAttribute('aria-label',`${name}，點擊收下`);
       this.status.textContent = `✦ ${name}　點擊收下${this.cards.childElementCount > 1 ? '，繼續下一張' : ''}`;
     } else {
-      const thumb = card.querySelector('.front').cloneNode(true);
-      thumb.setAttribute('aria-label',name);
-      this.collection.append(thumb);
+      this.collect(card);
       card.remove();
       if (this.cards.childElementCount) this.prepareTop();
-      else {
-        this.deck.hidden = false;
-        this.actions.hidden = false;
-        this.status.textContent = `已收下 ${this.total} 張卡片，這次的結果在下方`;
-        this.actions.firstElementChild.focus({preventScroll:true});
-      }
+      else this.finishDraw();
     }
     motion.cancel();
     this.busy = false;
+    this.revealAll.disabled = false;
   }
 
   makeCard(name,url,index) {
