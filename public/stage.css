@@ -34,17 +34,22 @@ button:disabled {opacity:.6;cursor:wait}
 .actions button {width:min(215px,44vw);padding:15px 0;border-radius:16px;border:2px solid #96edff;background:linear-gradient(#278bfa,#1348b9);box-shadow:0 5px #082470;font-size:clamp(17px,3vw,22px);font-weight:900}
 .actions button+button {background:linear-gradient(#ffed77,#ffb91f);border-color:#fff8b4;color:#402300;box-shadow:0 5px #b06412,0 0 28px #ffbc2933}
 .actions b {font-size:.72em;background:#0002;padding:3px 7px;border-radius:8px}
-.reveal {margin-top:16px;color:#abf6ff;text-decoration:underline}
-details {margin:10px auto;max-width:900px}
-details button {margin:12px;padding:8px;background:#204888;border-radius:8px}
+#settings {font-size:14px;color:#c6ddff}
+#panel button {margin:12px;padding:8px;background:#204888;border-radius:8px}
+.collection {display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:20px}
+.collection .front {position:relative;width:min(16vw,84px);aspect-ratio:184/256;transform:none}
+.collection .front:after {display:none}
 .cards:empty {display:none}
-.cards {display:grid;width:min(100%,800px);grid-template-columns:repeat(5,1fr);gap:20px 12px;padding:26px 0}
-.cards:has(:only-child.card) {display:block;width:min(56vw,235px)}
-.card {position:relative;width:100%;padding:0;aspect-ratio:184/256;perspective:800px;animation:deal .45s both}
+.cards {position:relative;width:min(47vw,29vh,245px);aspect-ratio:184/256;perspective:950px;animation:deal .6s}
+.card {position:absolute;inset:0;width:100%;height:100%;padding:0;transform-style:preserve-3d;touch-action:none;user-select:none;cursor:grab;border-radius:5%}
+.card:active {cursor:grabbing}
+.card:disabled {opacity:1;pointer-events:none;transform:translate(calc(var(--depth)*2px),calc(var(--depth)*3px)) rotate(calc(var(--depth)*.6deg))}
+.card:disabled .back {box-shadow:0 1px 2px #001338;outline:1px solid #d8ecff}
+.card:hover {filter:none;translate:none}
+.card.open {transform:translateY(-4%) rotateY(-180deg) scale(1.08);cursor:pointer}
 @keyframes deal {from {opacity:0;transform:translateY(-45px) rotate(-12deg) scale(.6)}}
 .inner,.front,.back {position:absolute;inset:0;border-radius:5%}
-.inner {transform-style:preserve-3d;transition:transform .6s}
-.open .inner {transform:rotateY(180deg)}
+.inner {transform-style:preserve-3d;pointer-events:none}
 .front,.back {backface-visibility:hidden;box-shadow:0 6px 16px #00133899;overflow:hidden}
 .front {transform:rotateY(180deg);background:#14306b;display:grid;place-items:center;font-size:12px}
 .front img {width:100%;height:100%;object-fit:contain}

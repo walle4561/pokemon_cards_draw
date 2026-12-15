@@ -9,7 +9,12 @@ class DrawCardApp extends HTMLElement {
     root.innerHTML = `
       <link rel="stylesheet" href="stage.css">
       <main>
-        <header><strong>✦　抽卡練習所</strong><a href="https://blog.walle4561.com/" target="_blank" rel="noopener">作者部落格 ↗</a></header>
+        <header><strong>✦　抽卡練習所</strong><button id="settings" aria-expanded="false">⚙ 機率設定</button></header>
+        <div id="panel" hidden>
+          <button id="random" disabled>隨機機率</button>
+          <button id="clear" disabled>清除機率</button>
+          <rarity-sliders></rarity-sliders>
+        </div>
         <section>
           <small>✦　 CARD DRAW　 ✦</small>
           <h1>寶可夢<span>抽卡</span></h1>
@@ -23,31 +28,31 @@ class DrawCardApp extends HTMLElement {
             <button disabled data-count="1">單抽 <b>×1</b></button>
             <button disabled data-count="10">十連抽 <b>×10</b></button>
           </div>
-          <button class="reveal" hidden>全部翻開</button>
+          <div class="collection" aria-label="已收下的卡片"></div>
         </section>
-        <details>
-          <summary>抽卡機率設定</summary>
-          <button id="random" disabled>隨機機率</button>
-          <button id="clear" disabled>清除機率</button>
-          <rarity-sliders></rarity-sliders>
-        </details>
+
       </main>`;
     const find = selector => root.querySelector(selector);
     this.status = find('p');
     this.cards = find('.cards');
     this.deck = find('.deck');
-    this.reveal = find('.reveal');
+    this.collection = find('.collection');
+    this.actions = find('.actions');
+    this.status.setAttribute('aria-live','polite');
     this.sliders = find('rarity-sliders');
     this.weights = rarities.map((name,index) => ({name,id:index+1,prob:0}));
     this.sliders.addEventListener('rarity-updated', e => this.weights = e.detail);
+    find('#settings').onclick = () => {
+      const panel = find('#panel');
+      panel.hidden = !panel.hidden;
+      find('#settings').setAttribute('aria-expanded',String(!panel.hidden));
+    };
     find('#random').onclick = () => this.reset(true);
     find('#clear').onclick = () => this.reset(false);
     root.querySelectorAll('[data-count]').forEach(btn => {
       btn.onclick = () => this.draw(Number(btn.dataset.count));
     });
-    this.reveal.onclick = () => {
-      this.cards.querySelectorAll(':not(.open).card').forEach(card => card.click());
-    };
+    this.reduced = matchMedia('(prefers-reduced-motion: reduce)');
     const stage = find('.stage');
     stage.onpointermove = e => {
       if (e.pointerType !== 'mouse' || this.deck.hidden) return;
@@ -99,31 +104,103 @@ class DrawCardApp extends HTMLElement {
       results.push(this.makeCard(pool.name,url,results.length));
     }
     this.deck.hidden = true;
+    this.actions.hidden = true;
+    this.collection.replaceChildren();
     this.cards.replaceChildren(...results);
-    this.updateStatus();
+    this.total = count;
+    this.prepareTop();
   }
 
-  updateStatus() {
-    const total = this.cards.childElementCount;
-    const opened = this.cards.querySelectorAll('.open').length;
-    this.reveal.hidden = total === 1 || opened === total;
-    this.status.textContent = opened === total ? `已翻開 ${total} 張卡片` : `點擊卡片翻開　${opened} / ${total}`;
+  prepareTop() {
+    const top = this.cards.firstElementChild;
+    Array.from(this.cards.children).forEach((card,i) => {
+      card.style.setProperty('--depth',i);
+      card.style.zIndex = this.total-i;
+      card.disabled = i !== 0;
+    });
+    top.focus({preventScroll:true});
+    this.status.textContent = `第 ${this.total-this.cards.childElementCount+1} / ${this.total} 張　↑ 上滑或點擊抽牌`;
+  }
+
+  async advance(card,name) {
+    if (this.busy || card.disabled) return;
+    this.busy = true;
+    const opening = !card.classList.contains('open');
+    const start = card.style.transform || 'none';
+    card.style.transform = '';
+    const frames = opening ? [
+      {transform:start},
+      {transform:'translateY(-34%) rotate(-7deg) rotateY(-30deg) scale(1.06)',offset:.35},
+      {transform:'translateY(-23%) rotateY(-96deg) scale(1.16)',offset:.61},
+      {transform:'translateY(-4%) rotateY(-180deg) scale(1.08)'}
+    ] : [
+      {transform:'translateY(-4%) rotateY(-180deg) scale(1.08)'},
+      {transform:'translate(24%,55%) rotate(12deg) rotateY(-180deg) scale(.22)',opacity:0}
+    ];
+    this.status.textContent = opening ? '抽牌中…' : '收牌中…';
+    const motion = card.animate(frames, {
+      duration:this.reduced.matches ? 0 : opening ? 1250 : 460,
+      easing:'cubic-bezier(.25,.55,.32,1)',fill:'forwards'
+    });
+    await motion.finished;
+    if (opening) {
+      card.classList.add('open');
+      card.setAttribute('aria-label',`${name}，點擊收下`);
+      this.status.textContent = `✦ ${name}　點擊收下${this.cards.childElementCount > 1 ? '，繼續下一張' : ''}`;
+    } else {
+      const thumb = card.querySelector('.front').cloneNode(true);
+      thumb.setAttribute('aria-label',name);
+      this.collection.append(thumb);
+      card.remove();
+      if (this.cards.childElementCount) this.prepareTop();
+      else {
+        this.deck.hidden = false;
+        this.actions.hidden = false;
+        this.status.textContent = `已收下 ${this.total} 張卡片，這次的結果在下方`;
+        this.actions.firstElementChild.focus({preventScroll:true});
+      }
+    }
+    motion.cancel();
+    this.busy = false;
   }
 
   makeCard(name,url,index) {
     const card = document.createElement('button');
     card.className = 'card';
-    card.style.animationDelay = `${index*65}ms`;
+    card.type = 'button';
     card.setAttribute('aria-label',`翻開第 ${index+1} 張卡`);
     card.innerHTML = `<span class="inner"><span class="back"></span><span class="front"><img alt=""><b>${name}</b></span></span>`;
     const img = card.querySelector('img');
     img.onerror = () => img.replaceWith('圖片載入失敗');
     img.src = url;
     if (['SR','HR','UR','SAR','SSR','ACE'].includes(name)) card.classList.add('rare');
-    card.onclick = () => {
-      const open = card.classList.toggle('open');
-      card.setAttribute('aria-label',open ? `${name}，翻回卡背` : `翻開第 ${index+1} 張卡`);
-      this.updateStatus();
+    let origin, lift = 0;
+    card.onpointerdown = e => {
+      if (this.busy || card.disabled || !e.isPrimary || e.button !== 0 || card.classList.contains('open')) return;
+      origin = e.clientY;
+      lift = 0;
+      card.setPointerCapture(e.pointerId);
+    };
+    card.onpointermove = e => {
+      if (origin == null || !e.isPrimary) return;
+      lift = Math.min(card.offsetHeight*.32,Math.max(0,origin-e.clientY));
+      card.style.transform = `translateY(-${lift}px) rotate(${-lift/14}deg) rotateY(${-lift/5}deg)`;
+    };
+    card.onpointercancel = () => {
+      origin = null;
+      card.style.transform = '';
+    };
+    let dragged = false;
+    card.onpointerup = e => {
+      if (origin == null || !e.isPrimary) return;
+      origin = null;
+      dragged = lift >= 8;
+      if (lift >= 30) this.advance(card,name);
+      else card.style.transform = '';
+    };
+    card.onclick = e => {
+      if (!e.detail || !dragged) this.advance(card,name);
+      dragged = false;
     };
     return card;
   }
