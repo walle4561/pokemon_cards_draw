@@ -1,7 +1,7 @@
 :host {
   display:block; min-height:100vh; color:white; text-align:center;
   font:16px system-ui,'Microsoft JhengHei',sans-serif;
-  background:radial-gradient(ellipse at 50% 43%,#217dde 0,#163c91 26%,transparent 61%),linear-gradient(155deg,#081936,#101947 60%,#060f27);
+  background:radial-gradient(ellipse at 50% 43%,#195fae 0,#112e70 26%,transparent 61%),linear-gradient(155deg,#081936,#101947 60%,#060f27);
 }
 * {box-sizing:border-box}
 [hidden]{display:none!important}
@@ -54,7 +54,33 @@ button:disabled {opacity:.6;cursor:wait}
 .front {transform:rotateY(180deg);background:#14306b;display:grid;place-items:center;font-size:12px}
 .front img {width:100%;height:100%;object-fit:contain}
 .front b {position:absolute;bottom:3%;background:#091739e0;padding:3px 9px;border-radius:12px;color:#fff}
-.rare .front {box-shadow:0 0 18px #ffcf40;outline:2px solid gold}
-.rare b {color:gold}
+.stage {--light:#62d6ff;--reach:min(42vw,34vh,300px)}
+.stage[data-effect=ice] {--light:#b6faff}
+.stage[data-effect=arc] {--light:#60aaff}
+.stage[data-effect=prism] {--light:#e99aff}
+.stage[data-effect=gold] {--light:#ffce44}
+.stage[data-effect=aurora] {--light:#86ffde}
+.stage[data-effect] .orbit {border-color:var(--light);box-shadow:0 0 28px var(--light),inset 0 0 24px var(--light)}
+.stage[data-effect] .card:first-child .front {outline:2px solid var(--light);box-shadow:0 0 22px var(--light),0 0 60px var(--light)}
+.stage[data-effect] .card:first-child b {color:var(--light);font-size:15px;letter-spacing:2px}
+.burst {position:absolute;inset:0;pointer-events:none;display:grid;place-items:center;overflow:hidden;mask-image:linear-gradient(transparent,black 12%,black 88%,transparent)}
+[data-effect] .burst:before {content:'';position:absolute;width:85%;aspect-ratio:1;background:radial-gradient(closest-side,var(--light),transparent 70%);animation:flare 1.2s ease-out both}
+[data-effect=arc] .burst:after,[data-effect=gold] .burst:after {content:'';position:absolute;width:min(55vw,340px);aspect-ratio:1;border:3px solid var(--light);border-radius:50%;box-shadow:0 0 25px var(--light);animation:ripple 1s ease-out both}
+[data-effect=prism] .burst:before,[data-effect=aurora] .burst:before {background:repeating-conic-gradient(var(--light) 0deg,transparent 8deg,transparent 16deg);mask-image:radial-gradient(closest-side,black,transparent 72%);animation:spin 12s linear infinite}
+[data-effect=aurora] .burst:before {background:conic-gradient(#ff76bb,#ffc756,#76ffbc,#6cdfff,#a179ff,#ff76bb);animation-duration:5s}
+.burst span {position:absolute;font-size:22px;color:var(--light);text-shadow:0 0 10px currentColor;animation:spark 1.35s var(--delay) ease-out both}
+.burst span:nth-child(odd) {font-size:14px;color:white;animation-duration:1.8s}
+.card:not(.open) .front:after {animation:none;opacity:0}
+[data-effect] .open .front:after {animation:foil 1.3s ease-out both}
+[data-effect=aurora] .open .front:after {background:linear-gradient(115deg,transparent 20%,#ff8dce66,#ffec9366,#72e8ff66,transparent 75%)}
+@keyframes foil {from{translate:-120%}to{translate:120%}}
+@keyframes spin {to{rotate:360deg}}
+@keyframes flare {from{opacity:1;scale:.5}to{opacity:.25;scale:1.2}}
+@keyframes ripple {from{scale:.4}to{scale:1.6;opacity:0}}
+@keyframes spark {
+  from {transform:rotate(var(--angle)) translateY(-65px) scale(.2);opacity:0}
+  32% {opacity:1}
+  to {transform:rotate(var(--angle)) translateY(calc(-1 * var(--reach))) scale(1.4);opacity:0}
+}
 @media(max-width:600px){.deck{width:40vw}.cards{gap:12px 5px}.front b{padding:1px 4px;font-size:10px}.stage{min-height:85vw}section{padding-top:24px}}
 @media(prefers-reduced-motion:reduce){*,*:after{animation:none!important;transition:none!important}i:last-child:after,.front:after{display:none}}

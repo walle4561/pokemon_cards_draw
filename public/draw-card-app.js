@@ -2,6 +2,13 @@ import './rarity-sliders.js';
 
 const rarities = 'C U R RR RRR PR TR SR HR UR 無標記 K A AR SAR S SSR ACE'.split(' ');
 
+const effects = {
+  R:'ice', TR:'ice', K:'ice',
+  RR:'arc', RRR:'arc', PR:'arc',
+  AR:'prism', SR:'prism', S:'prism', ACE:'prism',
+  UR:'gold', HR:'gold', SSR:'gold', SAR:'aurora'
+};
+
 class DrawCardApp extends HTMLElement {
   constructor() {
     super();
@@ -20,6 +27,7 @@ class DrawCardApp extends HTMLElement {
           <h1>寶可夢<span>抽卡</span></h1>
           <div class="stage">
             <div class="orbit"></div>
+            <div class="burst" aria-hidden="true"></div>
             <div class="deck" aria-hidden="true"><i></i><i></i><i></i></div>
             <div class="cards"></div>
           </div>
@@ -54,6 +62,8 @@ class DrawCardApp extends HTMLElement {
     });
     this.reduced = matchMedia('(prefers-reduced-motion: reduce)');
     const stage = find('.stage');
+    this.stage = stage;
+    this.burst = find('.burst');
     stage.onpointermove = e => {
       if (e.pointerType !== 'mouse' || this.deck.hidden) return;
       const rect = stage.getBoundingClientRect();
@@ -138,10 +148,35 @@ class DrawCardApp extends HTMLElement {
       {transform:'translate(24%,55%) rotate(12deg) rotateY(-180deg) scale(.22)',opacity:0}
     ];
     this.status.textContent = opening ? '抽牌中…' : '收牌中…';
+    if (!opening) {
+      delete this.stage.dataset.effect;
+      this.burst.replaceChildren();
+    }
     const motion = card.animate(frames, {
       duration:this.reduced.matches ? 0 : opening ? 1250 : 460,
       easing:'cubic-bezier(.25,.55,.32,1)',fill:'forwards'
     });
+    if (opening && effects[name]) {
+      // Synchronize the burst to the flip, including after a background tab resumes.
+      const reveal = () => {
+        if (motion.playState === 'running' && motion.currentTime < 575) {
+          requestAnimationFrame(reveal);
+          return;
+        }
+        if (!card.isConnected || motion.playState === 'idle') return;
+        this.stage.dataset.effect = effects[name];
+        const count = {ice:6,arc:10,prism:16,gold:24,aurora:32}[effects[name]];
+        if (this.reduced.matches) return;
+        for (let i=0; i<count; i++) {
+          const spark = document.createElement('span');
+          spark.textContent = i%3 ? '✦' : '✧';
+          spark.style.setProperty('--angle',`${360*i/count}deg`);
+          spark.style.setProperty('--delay',`${(i%5)*55}ms`);
+          this.burst.append(spark);
+        }
+      };
+      reveal();
+    }
     await motion.finished;
     if (opening) {
       card.classList.add('open');
@@ -173,7 +208,7 @@ class DrawCardApp extends HTMLElement {
     const img = card.querySelector('img');
     img.onerror = () => img.replaceWith('圖片載入失敗');
     img.src = url;
-    if (['SR','HR','UR','SAR','SSR','ACE'].includes(name)) card.classList.add('rare');
+    img.draggable = false;
     let origin, lift = 0;
     card.onpointerdown = e => {
       if (this.busy || card.disabled || !e.isPrimary || e.button !== 0 || card.classList.contains('open')) return;
