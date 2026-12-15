@@ -4,6 +4,7 @@
   background:radial-gradient(ellipse at 50% 43%,#195fae 0,#112e70 26%,transparent 61%),linear-gradient(155deg,#081936,#101947 60%,#060f27);
 }
 * {box-sizing:border-box}
+footer {max-width:780px;margin:auto;padding:18px 20px 28px;border-top:1px solid #ffffff26;color:#b5c8e8;font-size:13px;line-height:1.8;text-wrap:pretty}
 [hidden]{display:none!important}
 main {max-width:1080px;margin:auto;padding:0 16px 36px}
 header {display:flex;justify-content:space-between;align-items:center;height:64px;border-bottom:1px solid #ffffff26}

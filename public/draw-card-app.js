@@ -40,7 +40,8 @@ class DrawCardApp extends HTMLElement {
           <div class="collection" aria-label="已收下的卡片"></div>
         </section>
 
-      </main>`;
+      </main>
+      <footer>本網站為個人開發的非官方抽卡模擬器，僅供技術研究及娛樂用途，與 Pokémon 官方無任何合作或授權關係。所有寶可夢相關圖片、商標及智慧財產權均歸原權利人所有。</footer>`;
     const find = selector => root.querySelector(selector);
     this.status = find('p');
     this.cards = find('.cards');
